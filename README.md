@@ -41,6 +41,20 @@ your keys and CachyOS's), boot **"Void Linux (CachyOS EAC kernel)"** and run
 - With Secure Boot on, other unsigned OSes stop booting: `sbctl sign -s` them.
 - Don't run `bootctl install/update` after `--main`, and never sign the EAC kernel or its systemd-boot with `sbctl`.
 
+## Package
+
+`sh build-xbps.sh` builds `dist/easyanticheat-compat-0.1.0_1.x86_64.xbps` with the service part
+(the kernel stays in `install-kernel.sh`): `/usr/lib/eac-compat/`, the runit service, the fake
+`systemctl` and `eac-service`. Tested in a clean Void container with a stand-in service.
+
+```sh
+xbps-rindex -a dist/*.xbps
+sudo xbps-install -R dist easyanticheat-compat
+sudo eac-service install      # downloads Epic's installer and installs the service
+```
+
+Use either the package or `install-service.sh`, not both.
+
 ## Errors seen
 
 | Message | Fix |
