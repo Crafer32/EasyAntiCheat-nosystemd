@@ -2,7 +2,7 @@
 # Builds easyanticheat-compat_<version>_amd64.deb from shim/. Needs gcc, dpkg-deb and fakeroot.
 #   sh build-deb.sh
 set -eu
-VERSION=0.1.0
+VERSION=0.1.1
 NAME=easyanticheat-compat
 SRC=$(dirname "$(readlink -f "$0")")
 OUT=$SRC/dist

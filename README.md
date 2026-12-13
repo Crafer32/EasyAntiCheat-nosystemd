@@ -100,7 +100,7 @@ is not tested yet.
 **With the package** (build it with `sh build-deb.sh`, needs `gcc dpkg-dev fakeroot`):
 
 ```sh
-sudo apt install ./dist/easyanticheat-compat_0.1.0_amd64.deb
+sudo apt install ./dist/easyanticheat-compat_0.1.1_amd64.deb
 sudo eac-service install      # downloads Epic's installer and installs the service
 ```
 
