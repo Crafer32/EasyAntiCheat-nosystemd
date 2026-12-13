@@ -3,7 +3,7 @@
 # install-kernel.sh). Needs gcc and xbps-create (from xbps, or Void's static xbps tools).
 #   sh build-xbps.sh [path/to/xbps-create]
 set -eu
-VERSION=0.1.0
+VERSION=0.1.1
 REVISION=1
 NAME=easyanticheat-compat
 XBPS_CREATE=${1:-xbps-create}

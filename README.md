@@ -43,7 +43,7 @@ your keys and CachyOS's), boot **"Void Linux (CachyOS EAC kernel)"** and run
 
 ## Package
 
-`sh build-xbps.sh` builds `dist/easyanticheat-compat-0.1.0_1.x86_64.xbps` with the service part
+`sh build-xbps.sh` builds `dist/easyanticheat-compat-0.1.1_1.x86_64.xbps` with the service part
 (the kernel stays in `install-kernel.sh`): `/usr/lib/eac-compat/`, the runit service, the fake
 `systemctl` and `eac-service`. Tested in a clean Void container with a stand-in service.
 

@@ -1,11 +1,19 @@
 #!/bin/sh
 # Fake systemctl ONLY for the Easy Anti-Cheat installer (Void uses runit).
 # Any other program gets the usual "no systemd" answer, so nothing else is fooled.
-caller=$(tr 'A-Z' 'a-z' < /proc/$PPID/comm 2>/dev/null)
-case "$caller" in
-  easyanticheat*) ;;
-  *) echo "systemctl: this system uses runit, not systemd" >&2; exit 1 ;;
-esac
+# Epic's installer may call us through a shell (sh -c "systemctl ..."), so look at up to
+# three ancestors, not only the parent
+from_eac=""
+pid=$PPID
+for _ in 1 2 3; do
+  comm=$(tr 'A-Z' 'a-z' < /proc/$pid/comm 2>/dev/null) || break
+  case "$comm" in easyanticheat*) from_eac=1; break ;; esac
+  pid=$(awk '/^PPid:/ {print $2}' /proc/$pid/status 2>/dev/null)
+  [ "${pid:-0}" -gt 1 ] || break
+done
+if [ -z "$from_eac" ]; then
+  echo "systemctl: this system uses runit, not systemd" >&2; exit 1
+fi
 SV=easyanticheat_eos
 verb=""
 unit=""
