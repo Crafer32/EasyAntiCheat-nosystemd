@@ -1,0 +1,51 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          easyanticheat_eos
+# Required-Start:    $local_fs
+# Required-Stop:     $local_fs
+# Default-Start:     2 3 4 5
+# Default-Stop:      0 1 6
+# Short-Description: Easy Anti-Cheat service, started when a game connects
+### END INIT INFO
+# Goes in /etc/init.d/. Runs eac-loop in its own session, so "stop" can end the loop and
+# whatever it started (the activator or the EAC service) in one go.
+
+NAME=easyanticheat_eos
+PIDFILE=/run/$NAME.pid
+LOOP=/usr/lib/eac-compat/eac-loop
+
+running() {
+	[ -f $PIDFILE ] && kill -0 "$(cat $PIDFILE)" 2>/dev/null
+}
+
+case "$1" in
+start)
+	[ -x /usr/local/bin/easyanticheat_eos ] || { echo "$NAME: not installed yet"; exit 0; }
+	running && exit 0
+	# --background detaches with setsid: the loop gets its own process group
+	start-stop-daemon --start --quiet --background --make-pidfile --pidfile $PIDFILE \
+		--exec /bin/sh -- $LOOP
+	;;
+stop)
+	if running; then
+		# start-stop-daemon forks twice, so the group is not the saved pid: ask ps.
+		# A minus before the number = the whole process group. dash's built-in kill
+		# does not take groups, procps' /bin/kill does
+		pgid=$(ps -o pgid= -p "$(cat $PIDFILE)" | tr -d ' ')
+		/bin/kill -s TERM -- "-$pgid"
+	fi
+	rm -f $PIDFILE
+	;;
+restart|force-reload)
+	"$0" stop
+	sleep 1
+	"$0" start
+	;;
+status)
+	if running; then echo "$NAME is running"; exit 0; else echo "$NAME is not running"; exit 3; fi
+	;;
+*)
+	echo "Usage: $0 {start|stop|restart|status}" >&2
+	exit 2
+	;;
+esac
