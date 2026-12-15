@@ -1,0 +1,47 @@
+#!/bin/sh
+# Fake systemctl ONLY for the Easy Anti-Cheat installer (Devuan uses sysvinit).
+# Any other program gets the usual "no systemd" answer, so nothing else is fooled.
+# Epic's installer may call us through a shell (sh -c "systemctl ..."), so look at up to
+# three ancestors, not only the parent
+from_eac=""
+pid=$PPID
+for _ in 1 2 3; do
+  comm=$(tr 'A-Z' 'a-z' < /proc/$pid/comm 2>/dev/null) || break
+  case "$comm" in easyanticheat*) from_eac=1; break ;; esac
+  pid=$(awk '/^PPid:/ {print $2}' /proc/$pid/status 2>/dev/null)
+  [ "${pid:-0}" -gt 1 ] || break
+done
+if [ -z "$from_eac" ]; then
+  echo "systemctl: this system uses sysvinit, not systemd" >&2; exit 1
+fi
+SV=easyanticheat_eos
+INIT=/etc/init.d/$SV
+verb=""
+unit=""
+for arg; do
+  case "$arg" in
+    --version) echo "systemd 257 (257.9)"; exit 0 ;;
+    -*) ;;
+    *) if [ -z "$verb" ]; then verb=$arg; else unit=$arg; fi ;;
+  esac
+done
+enabled() { ls /etc/rc2.d/S[0-9][0-9]$SV >/dev/null 2>&1; }
+case "$verb" in
+  daemon-reload) exit 0 ;;
+  enable)
+    update-rc.d $SV defaults >/dev/null 2>&1; update-rc.d $SV enable >/dev/null 2>&1
+    $INIT restart >/dev/null 2>&1; exit 0 ;;
+  start|restart|reload-or-restart|try-restart)
+    $INIT restart >/dev/null 2>&1; exit 0 ;;
+  stop)
+    # like systemd, stopping only the .service leaves the socket listening
+    case "$unit" in
+      *.service) $INIT restart >/dev/null 2>&1 ;;
+      *) $INIT stop >/dev/null 2>&1 ;;
+    esac
+    exit 0 ;;
+  disable) update-rc.d $SV disable >/dev/null 2>&1; exit 0 ;;
+  is-enabled) if enabled; then echo enabled; exit 0; else echo disabled; exit 1; fi ;;
+  is-active) if $INIT status >/dev/null 2>&1; then echo active; exit 0; else echo inactive; exit 3; fi ;;
+  *) exit 0 ;;
+esac

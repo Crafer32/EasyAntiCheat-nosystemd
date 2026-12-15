@@ -1,0 +1,40 @@
+#!/bin/sh
+# Installs Epic's Easy Anti-Cheat service with Epic's own installer, downloaded from Epic's CDN
+# (it is not redistributed in this package). Run as root.
+#   eac-service install [uid]   # uid of the player (default: the user who ran sudo, or 1000)
+#   eac-service verify [uid]
+#   eac-service remove
+set -eu
+URL=https://modules-cdn.eac-prod.on.epicgames.com/service/linux_x64/easyanticheat_eos_setup
+SETUP=/var/lib/eac-compat/easyanticheat_eos_setup
+uid=${2:-${SUDO_UID:-1000}}
+
+[ "$(id -u)" = 0 ] || { echo "Run as root: sudo eac-service ${1:-install}" >&2; exit 1; }
+# Epic's installer looks for systemctl in PATH (/usr/bin, the fake one from this package)
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+verify() {
+	su -s /bin/sh "$(id -nu "$uid")" -c "$SETUP verify-installation standalone"
+}
+
+case "${1:-install}" in
+install)
+	mkdir -p /var/lib/eac-compat
+	curl -fsSL -o "$SETUP" "$URL"
+	chmod 755 "$SETUP"
+	"$SETUP" install standalone --uid="$uid"
+	sleep 6
+	verify
+	;;
+verify)
+	verify
+	;;
+remove)
+	[ ! -x "$SETUP" ] || "$SETUP" uninstall standalone || true
+	rm -rf /var/lib/eac-compat
+	;;
+*)
+	echo "usage: eac-service install [uid] | verify [uid] | remove" >&2
+	exit 2
+	;;
+esac

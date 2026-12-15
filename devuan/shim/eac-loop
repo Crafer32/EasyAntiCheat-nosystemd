@@ -1,0 +1,8 @@
+#!/bin/sh
+# Keeps @easyanticheat_eos listening, like systemd's easyanticheat_eos.socket.
+# sysvinit does not restart services, so this loop does: every time the EAC service exits
+# (the game closed), the activator starts again and waits for the next game.
+while :; do
+	/usr/lib/eac-compat/eac-socket-activate /usr/local/bin/easyanticheat_eos
+	sleep 1
+done
