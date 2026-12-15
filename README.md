@@ -18,9 +18,10 @@ EAC v2 needs two things these systems lack:
 |---|---|---|---|
 | Void Linux (glibc) | runit | CachyOS's signed EAC kernel | [voidlinux/](voidlinux) |
 | Devuan 6 "excalibur" | sysvinit | Debian's signed kernel (shim + GRUB) | [devuan/](devuan) |
+| Artix Linux (untested) | OpenRC | CachyOS's signed EAC kernel | [artix/](artix) |
 
 Each folder is self-contained: its own README, shims and package build script
-(`.xbps` for Void, `.deb` for Devuan).
+(`.xbps` for Void, `.deb` for Devuan, `PKGBUILD` for Artix).
 
 ## License
 

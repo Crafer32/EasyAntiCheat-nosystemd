@@ -1,1 +1,4 @@
 dist/
+artix/pkg/
+artix/src/
+*.pkg.tar.zst

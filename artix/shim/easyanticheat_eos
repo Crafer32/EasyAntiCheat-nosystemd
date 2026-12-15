@@ -1,0 +1,22 @@
+#!/sbin/openrc-run
+# Easy Anti-Cheat service on OpenRC (Artix). The activator listens on @easyanticheat_eos and
+# starts Epic's service when a game connects; supervise-daemon starts it again after each game.
+
+description="Easy Anti-Cheat service (socket activated)"
+supervisor=supervise-daemon
+command=/usr/lib/eac-compat/eac-socket-activate
+command_args=/usr/local/bin/easyanticheat_eos
+respawn_delay=1
+respawn_max=0
+
+depend() {
+	need localmount
+	after elogind
+}
+
+start_pre() {
+	if [ ! -x /usr/local/bin/easyanticheat_eos ]; then
+		eerror "Epic's service is not installed yet: sudo eac-service install"
+		return 1
+	fi
+}

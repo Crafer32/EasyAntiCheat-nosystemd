@@ -1,0 +1,25 @@
+# Easy Anti-Cheat Linux v2 service on Artix (OpenRC). Build in this folder: makepkg -si
+# Builds from the files in shim/ next to this PKGBUILD (no downloads).
+pkgname=easyanticheat-compat
+pkgver=0.1.1
+pkgrel=1
+pkgdesc="Easy Anti-Cheat Linux v2 service on OpenRC (Artix), without systemd"
+arch=(x86_64)
+url="https://github.com/Crafer32/EasyAntiCheat-nosystemd"
+license=(GPL-3.0-or-later)
+depends=(glibc libelogind curl python openrc)
+makedepends=(gcc)
+conflicts=(systemd systemctl)
+backup=(etc/init.d/easyanticheat_eos)
+install=easyanticheat-compat.install
+
+build() {
+	gcc $CFLAGS $LDFLAGS -o eac-socket-activate "$startdir/shim/eac-socket-activate.c"
+}
+
+package() {
+	install -Dm755 eac-socket-activate "$pkgdir/usr/lib/eac-compat/eac-socket-activate"
+	install -Dm755 "$startdir/shim/easyanticheat_eos" "$pkgdir/etc/init.d/easyanticheat_eos"
+	install -Dm755 "$startdir/shim/systemctl" "$pkgdir/usr/bin/systemctl"
+	install -Dm755 "$startdir/shim/eac-service" "$pkgdir/usr/bin/eac-service"
+}

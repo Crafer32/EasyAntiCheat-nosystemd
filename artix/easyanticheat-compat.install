@@ -1,0 +1,36 @@
+# libsystemd.so.0 = elogind's libelogind.so.0 with only its SONAME renamed (both names have
+# 15 characters), made on the user's system so it always matches their elogind.
+_make_libsystemd() {
+	lib=$(readlink -f /usr/lib/libelogind.so.0) || true
+	if [ ! -e "$lib" ]; then
+		echo "easyanticheat-compat: /usr/lib/libelogind.so.0 not found (pacman -S libelogind)"
+		return
+	fi
+	python3 -c 'import sys; d = open(sys.argv[1], "rb").read(); open(sys.argv[2], "wb").write(d.replace(b"libelogind.so.0\0", b"libsystemd.so.0\0", 1))' \
+		"$lib" /usr/lib/eac-compat/libsystemd.so.0
+	chmod 755 /usr/lib/eac-compat/libsystemd.so.0
+	echo /usr/lib/eac-compat > /etc/ld.so.conf.d/eac-compat.conf
+	ldconfig
+}
+
+post_install() {
+	_make_libsystemd
+	rc-update add easyanticheat_eos default >/dev/null 2>&1 || true
+	echo "Now install Epic's service: sudo eac-service install"
+}
+
+post_upgrade() {
+	_make_libsystemd
+}
+
+pre_remove() {
+	eac-service remove || true
+	rc-service easyanticheat_eos stop >/dev/null 2>&1 || true
+	rc-update del easyanticheat_eos default >/dev/null 2>&1 || true
+}
+
+post_remove() {
+	rm -f /usr/lib/eac-compat/libsystemd.so.0 /etc/ld.so.conf.d/eac-compat.conf
+	rmdir /usr/lib/eac-compat 2>/dev/null || true
+	ldconfig
+}
