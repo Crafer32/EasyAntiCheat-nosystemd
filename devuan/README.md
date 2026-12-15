@@ -1,4 +1,4 @@
-# EasyAntiCheat-devuan
+# Easy Anti-Cheat on Devuan
 
 Play Easy Anti-Cheat Linux v2 games (Fortnite) on **Devuan**, the Debian without systemd.
 
@@ -6,8 +6,9 @@ Play Easy Anti-Cheat Linux v2 games (Fortnite) on **Devuan**, the Debian without
 > and Ubuntu, not Debian or Devuan. Everything here uses official, unmodified binaries
 > (Debian's signed shim and kernel, Epic's EAC service), but play at your own risk.
 
-> 🚧 **Work in progress.** Steps 1–3 are done and verified. Step 4 (the EAC service without
-> systemd) and the first match are not tested yet.
+Steps 1–4 are verified on the author's machine: Secure Boot and kernel checks pass, Epic's
+installer reports "Easy Anti-Cheat is installed and user 1000 is authorized", and the service
+runs while Fortnite is open.
 
 Tested on Devuan 6 "excalibur" (x86_64, GRUB, sysvinit, MATE on X11) with an AMD Ryzen 9 5950X
 and a Radeon RX 5700 XT.
@@ -85,7 +86,7 @@ sudo ls /sys/kernel/security/tpm0/binary_bios_measurements   # measured boot
 Epic's installer (`easyanticheat_eos_setup`) asks systemd for a socket-activated service.
 Devuan has `libsystemd.so.0` but no `systemctl` and no socket activation, so [`shim/`](shim)
 imitates the little it needs (ported from
-[EasyAntiCheat-voidlinux](https://github.com/Crafer32/EasyAntiCheat-voidlinux)'s runit version):
+the [Void Linux](../voidlinux) runit version):
 
 - [`eac-socket-activate.c`](shim/eac-socket-activate.c): listens on `@easyanticheat_eos` and
   starts the service with the socket when a game connects

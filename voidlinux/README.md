@@ -1,4 +1,4 @@
-# EasyAntiCheat-voidlinux
+# Easy Anti-Cheat on Void Linux
 
 Play Easy Anti-Cheat Linux v2 games (Fortnite) on **Void Linux**, which Epic does not support:
 Void's kernels are not signed by a key Epic trusts, and Void has no systemd.
