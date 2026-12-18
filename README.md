@@ -1,7 +1,7 @@
 # EasyAntiCheat-nosystemd
 
-Play Easy Anti-Cheat Linux v2 games (Fortnite) on Linux distributions **without systemd**,
-which Epic does not support.
+Play Easy Anti-Cheat Linux v2 games (Fortnite) on distributions **without systemd**, which Epic
+does not support.
 
 > ⚠️ **Not official. You could get banned.** Epic has not approved these setups. They only use
 > official, unmodified binaries (signed kernels, Epic's EAC service), but play at your own risk,
@@ -10,18 +10,18 @@ which Epic does not support.
 EAC v2 needs two things these systems lack:
 
 1. **A kernel signed by a key Epic trusts**, booted with Secure Boot.
-2. **The EAC service**, which Epic's installer sets up as a socket-activated systemd service.
-   Small shims imitate just that part: a socket activator, and a fake `systemctl` that only
-   answers Epic's installer and maps its calls to the real init system.
+2. **Epic's EAC service**, which its installer sets up as a socket-activated systemd service.
+   Small shims fake just that: a socket activator, and a `systemctl` that only answers Epic's
+   installer and passes its calls to the real init system.
 
-| Distribution | Init | Kernel | Guide |
-|---|---|---|---|
-| Void Linux (glibc) | runit | CachyOS's signed EAC kernel | [voidlinux/](voidlinux) |
-| Devuan 6 "excalibur" | sysvinit | Debian's signed kernel (shim + GRUB) | [devuan/](devuan) |
-| Artix Linux (untested) | OpenRC | CachyOS's signed EAC kernel | [artix/](artix) |
+| Distribution | Init | Signed kernel | Tested | Guide |
+|---|---|---|---|---|
+| Void (glibc) | runit | CachyOS's EAC kernel | ✅ Battle Royale matches work | [voidlinux/](voidlinux) |
+| Devuan 6 "excalibur" | sysvinit | Debian's (shim + GRUB) | 🟡 checks pass, service runs with Fortnite open | [devuan/](devuan) |
+| Artix (OpenRC) | OpenRC | CachyOS's EAC kernel | ❌ only in a container | [artix/](artix) |
 
-Each folder is self-contained: its own README, shims and package build script
-(`.xbps` for Void, `.deb` for Devuan, `PKGBUILD` for Artix).
+Each folder has its own README, shims and package (`.xbps` for Void, `.deb` for Devuan,
+`PKGBUILD` for Artix).
 
 ## License
 

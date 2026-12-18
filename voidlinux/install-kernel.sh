@@ -106,7 +106,7 @@ say "Boot entry $ESP/loader/entries/cachyos-eac.conf"
 base=$(tr ' ' '\n' < /proc/cmdline | grep -vE '^(BOOT_IMAGE|initrd|lsm|lockdown|module\.sig_enforce|iommu\.passthrough|intel_iommu|sysctl\.kernel\.kexec_load_disabled)=' | tr '\n' ' ')
 mkdir -p "$ESP/loader/entries"
 cat > "$ESP/loader/entries/cachyos-eac.conf" <<ENTRY
-title   Void Linux (CachyOS EAC kernel)
+title   Void (CachyOS EAC kernel)
 linux   /EFI/cachyos-eac/vmlinuz
 initrd  /EFI/cachyos-eac/initramfs.img
 options ${base}${EAC_OPTIONS}
@@ -126,5 +126,5 @@ else
 fi
 
 say "Done. Next: Secure Boot ON (custom keys, NOT 'Standard'/factory keys), TPM and IOMMU on,"
-echo "    then boot 'Void Linux (CachyOS EAC kernel)' through the CachyOS-signed systemd-boot."
+echo "    then boot 'Void (CachyOS EAC kernel)' through the CachyOS-signed systemd-boot."
 echo "    Check with: sudo python3 eac-check.py"
